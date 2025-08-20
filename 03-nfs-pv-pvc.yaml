@@ -1,0 +1,64 @@
+# Update NFS server and paths below to match your export
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-mysql
+  labels:
+    app.kubernetes.io/part-of: wordpress-stack
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes: ["ReadWriteMany"]
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    server: 10.0.0.10        # <-- CHANGE: NFS server IP or hostname
+    path: /export/mysql      # <-- CHANGE: NFS export subdir for MySQL data
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-wordpress
+  labels:
+    app.kubernetes.io/part-of: wordpress-stack
+spec:
+  capacity:
+    storage: 10Gi
+  accessModes: ["ReadWriteMany"]
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    server: 10.0.0.10        # <-- CHANGE: NFS server IP or hostname
+    path: /export/wordpress  # <-- CHANGE: NFS export subdir for WordPress content
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: mysql-pvc
+  namespace: wordpress
+  labels:
+    app.kubernetes.io/part-of: wordpress-stack
+spec:
+  accessModes: ["ReadWriteMany"]
+  resources:
+    requests:
+      storage: 10Gi
+  storageClassName: ""        # bind to the static PV
+  selector:
+    matchLabels:
+      app.kubernetes.io/part-of: wordpress-stack
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wordpress-pvc
+  namespace: wordpress
+  labels:
+    app.kubernetes.io/part-of: wordpress-stack
+spec:
+  accessModes: ["ReadWriteMany"]
+  resources:
+    requests:
+      storage: 10Gi
+  storageClassName: ""        # bind to the static PV
+  selector:
+    matchLabels:
+      app.kubernetes.io/part-of: wordpress-stack
